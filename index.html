@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Storm Ladder Prototype</title>
+
+<style>
+
+body{
+    background:#070b18;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+    padding:20px;
+}
+
+/* Multiplier Display */
+
+#multiplier{
+    font-size:70px;
+    color:#00aaff;
+    transition:0.4s ease;
+    margin:25px;
+}
+
+/* Buttons */
+
+button{
+    padding:16px 22px;
+    font-size:18px;
+    border:none;
+    border-radius:14px;
+    margin:10px;
+    background:#ff8800;
+    color:black;
+    cursor:pointer;
+}
+
+/* Message Box */
+
+#message{
+    margin-top:25px;
+    font-size:22px;
+    min-height:40px;
+}
+
+/* RTP Panel */
+
+#rtpPanel{
+    display:none;
+    background:#111;
+    padding:15px;
+    border-radius:12px;
+    margin-top:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>⚡ Blue Orange Ladder Storm Prototype</h2>
+
+<div id="multiplier">1.00x</div>
+
+<button onclick="startGame()">START ROUND</button>
+<button onclick="cashout()">CASHOUT</button>
+<button onclick="toggleRTP()">RTP TRACKER</button>
+
+<div id="message"></div>
+
+<div id="rtpPanel">
+<h3>📊 RTP Tracker</h3>
+<div id="rtpDisplay">No Data Yet</div>
+</div>
+
+<script>
+
+/* Game State */
+
+let multiplier=1;
+let level=0;
+let playing=false;
+
+let betAmount=1;
+let totalBet=0;
+let totalPayout=0;
+
+/* Start Game */
+
+function startGame(){
+
+    resetGame();
+
+    playing=true;
+
+    totalBet+=betAmount;
+
+    climbLadder();
+}
+
+/* Ladder Progression */
+
+function climbLadder(){
+
+    if(!playing) return;
+
+    level++;
+
+    /* Smooth random growth curve */
+    let growth=1.12 + Math.random()*0.12;
+
+    multiplier*=growth;
+
+    animateMultiplier();
+
+    /* Survival probability curve */
+    let survivalChance=0.92-(level*0.01);
+
+    if(Math.random()>survivalChance){
+
+        document.getElementById("message").innerText=
+            "❌ Ladder Failed";
+
+        endGame();
+        return;
+    }
+
+    if(level>=10){
+        triggerStorm();
+        return;
+    }
+
+    setTimeout(climbLadder,900);
+}
+
+/* Multiplier Smooth Animation */
+
+function animateMultiplier(){
+    document.getElementById("multiplier").innerText=
+        multiplier.toFixed(2)+"x";
+}
+
+/* Cashout */
+
+function cashout(){
+
+    if(!playing) return;
+
+    let win=multiplier*betAmount;
+
+    totalPayout+=win;
+
+    document.getElementById("message").innerText=
+        "💰 Cashout "+multiplier.toFixed(2)+"x";
+
+    endGame();
+}
+
+/* Storm Phase */
+
+function triggerStorm(){
+
+    document.getElementById("message").innerText=
+        "🌩 Storm Phase Incoming...";
+
+    setTimeout(()=>{
+
+        if(Math.random()<0.08){
+
+            if(Math.random()<0.02){
+                multiplier*=3;
+                document.getElementById("message").innerText=
+                    "👁 Legendary Eye Bonus!";
+            }
+            else{
+                multiplier*=1.6;
+                document.getElementById("message").innerText=
+                    "⚡ Storm Surge!";
+            }
+
+            animateMultiplier();
+        }
+        else{
+            document.getElementById("message").innerText=
+                "🌫 Storm Missed";
+        }
+
+    },1200);
+}
+
+/* RTP Tracker */
+
+function toggleRTP(){
+
+    let panel=document.getElementById("rtpPanel");
+
+    if(panel.style.display==="block"){
+        panel.style.display="none";
+    }else{
+        panel.style.display="block";
+
+        if(totalBet===0){
+            document.getElementById("rtpDisplay").innerText=
+                "Play rounds first.";
+        }else{
+            let rtp=(totalPayout/totalBet)*100;
+
+            document.getElementById("rtpDisplay").innerText=
+                "Estimated RTP: "+rtp.toFixed(2)+"%";
+        }
+    }
+}
+
+/* Game End */
+
+function endGame(){
+    playing=false;
+}
+
+/* Reset */
+
+function resetGame(){
+
+    multiplier=1;
+    level=0;
+
+    animateMultiplier();
+
+    document.getElementById("message").innerText="";
+}
+
+</script>
+
+</body>
+</html>
